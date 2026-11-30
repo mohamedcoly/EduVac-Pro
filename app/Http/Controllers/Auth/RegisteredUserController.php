@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\School;
 use App\Models\SchoolMember;
+use App\Models\SchoolSubscription;
 use App\Models\TeacherProfile;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -70,6 +71,15 @@ class RegisteredUserController extends Controller
                     'phone' => $data['phone'] ?? null,
                     'city' => $data['city'] ?? 'Dakar',
                     'verification_status' => 'pending',
+                ]);
+
+                SchoolSubscription::create([
+                    'school_id' => $school->id,
+                    'plan' => 'discovery',
+                    'price_fcfa' => 0,
+                    'status' => 'trial',
+                    'starts_at' => now(),
+                    'ends_at' => now()->addDays(config('pricing.trial_days', 30)),
                 ]);
 
                 SchoolMember::create([
