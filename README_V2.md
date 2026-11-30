@@ -106,3 +106,13 @@ Les notifications sont actuellement **in-app uniquement**. L'e-mail transactionn
 - Test Feature `tests/Feature/MessagingAccessTest.php` : authentification, accès à la boîte et refus d'accès sans participation.
 
 **À valider localement :** la branche est modifiée dans GitHub, mais les tests et migrations n'ont pas été exécutés dans cet environnement. Après intégration au squelette Laravel 12, lancer `php artisan migrate` puis `php artisan test` et contrôler les flux avec un compte enseignant et un compte établissement.
+
+
+## Tarification et demandes d'abonnement
+
+- Tarifs centralisés dans `config/pricing.php` : Découverte (0 FCFA), Essentielle (7 500 FCFA/mois), Pro (15 000 FCFA/mois), Groupe scolaire (30 000 FCFA/mois).
+- Les enseignants restent gratuits. Les établissements disposent d'un essai initial de 30 jours en formule Découverte, créé lors de l'inscription.
+- Page publique : `/tarifs`. Espace établissement : `/etablissement/abonnement`.
+- Les demandes de formule sont enregistrées dans `subscription_plan_requests` avec prix, période et statut. Elles ne déclenchent pas de paiement ni d'activation automatique.
+- Le paiement en ligne et l'activation après confirmation sont volontairement séparés : aucun prestataire ni secret API n'est configuré dans cette étape.
+- Test Feature ajouté : `tests/Feature/PricingWorkflowTest.php` (à exécuter avec `php artisan test`).
