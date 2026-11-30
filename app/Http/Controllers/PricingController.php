@@ -44,7 +44,7 @@ class PricingController extends Controller
             'school_id' => $school->id,
             'requested_by' => $request->user()->id,
             'plan' => $data['plan'],
-            'price_fcfa' => $plan['price'],
+            'price_fcfa' => $data['billing_period'] === 'annual'\n                ? $plan['price'] * config('pricing.annual_billed_months', 10)\n                : $plan['price'],
             'billing_period' => $data['billing_period'],
             'status' => 'pending',
             'message' => $data['message'] ?? null,
