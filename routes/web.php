@@ -7,6 +7,7 @@ use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\SchoolJobOfferController;
 use App\Http\Controllers\TeacherDirectoryController;
 use App\Http\Controllers\TeacherDocumentController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\TeacherProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::get('/tarifs', [PricingController::class, 'index'])->name('pricing.index');
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->prefix('messages')->name('messages.')->group(function (): void {
@@ -45,6 +47,8 @@ Route::middleware(['auth', 'verified', 'role:teacher'])->group(function (): void
 });
 
 Route::middleware(['auth', 'verified', 'role:school_manager|school_recruiter|platform_admin'])->group(function (): void {
+    Route::get('/etablissement/abonnement', [PricingController::class, 'subscription'])->name('school-subscription');
+    Route::post('/etablissement/abonnement/demande', [PricingController::class, 'requestPlan'])->middleware('throttle:5,1')->name('school-subscription.request');
     Route::get('/etablissement/offres', [SchoolJobOfferController::class, 'index'])->name('school-offers.index');
     Route::get('/etablissement/offres/creer', [SchoolJobOfferController::class, 'create'])->name('school-offers.create');
     Route::post('/etablissement/offres', [SchoolJobOfferController::class, 'store'])->name('school-offers.store');
