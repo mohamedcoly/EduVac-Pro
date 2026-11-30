@@ -1,14 +1,10 @@
 # Présentation du Projet : EduVac Pro
 
-Ce document contient le contenu rédigé pour chaque diapositive de votre PowerPoint. Vous pouvez copier-coller ces textes directement dans vos slides.
-
----
-
 ## Diapo 1. Page de garde
 - **Titre du projet** : EduVac Pro - Plateforme de mise en relation pour vacations pédagogiques
-- **Présenté par** : [Votre Nom / Noms des membres du groupe]
-- **Filière** : Licence 2 Informatique
-- **Encadreur / Tuteur** : [Nom de votre tuteur]
+- **Présenté par** : Mohamed Yacoub Coly
+- **Filière** : Licence 3 Informatique
+- **Encadreur / Tuteur** :Mr Niang
 - **Année universitaire** : 2025-2026
 
 ---
