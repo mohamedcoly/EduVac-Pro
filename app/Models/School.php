@@ -21,6 +21,8 @@ class School extends Model
     public function members(): HasMany { return $this->hasMany(SchoolMember::class); }
     public function jobOffers(): HasMany { return $this->hasMany(JobOffer::class); }
     public function verifier(): BelongsTo { return $this->belongsTo(User::class, 'verified_by'); }
+    public function subscriptions(): HasMany { return $this->hasMany(SchoolSubscription::class); }
+    public function planRequests(): HasMany { return $this->hasMany(SubscriptionPlanRequest::class); }
 
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
