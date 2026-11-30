@@ -20,7 +20,7 @@
 </head>
 <body>
 <main>
-    <nav><div class="brand">EduVac Pro</div><span>Éducation · Recrutement · Sénégal</span></nav>
+    <nav><div class="brand">EduVac Pro</div><span>Éducation · Recrutement · Sénégal · <a href="{{ route('pricing.index') }}">Tarifs</a></span></nav>
     <section class="hero">
         <div class="eyebrow">Le recrutement scolaire, simplifié</div>
         <h1>Trouvez le bon enseignant au bon moment.</h1>
