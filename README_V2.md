@@ -113,6 +113,7 @@ Les notifications sont actuellement **in-app uniquement**. L'e-mail transactionn
 - Tarifs centralisés dans `config/pricing.php` : Découverte (0 FCFA), Essentielle (7 500 FCFA/mois), Pro (15 000 FCFA/mois), Groupe scolaire (30 000 FCFA/mois).
 - Les enseignants restent gratuits. Les établissements disposent d'un essai initial de 30 jours en formule Découverte, créé lors de l'inscription.
 - Page publique : `/tarifs`. Espace établissement : `/etablissement/abonnement`.
-- Les demandes de formule sont enregistrées dans `subscription_plan_requests` avec prix, période et statut. Elles ne déclenchent pas de paiement ni d'activation automatique.
+- Les demandes de formule sont enregistrées dans `subscription_plan_requests` avec prix, période et statut. Pour l'annuel, le montant indicatif enregistré correspond à 10 mensualités (2 mois offerts) ; cette politique pilote reste à confirmer commercialement. Elles ne déclenchent pas de paiement ni d'activation automatique.
+- Quotas configurés et contrôlés à la publication : Découverte 1 offre active, Essentielle 3, Pro 10, Groupe sans plafond défini. Le plan Découverte reste utilisable sans paiement ; la période d'essai de 30 jours est un avantage d'onboarding, pas une facturation.
 - Le paiement en ligne et l'activation après confirmation sont volontairement séparés : aucun prestataire ni secret API n'est configuré dans cette étape.
 - Test Feature ajouté : `tests/Feature/PricingWorkflowTest.php` (à exécuter avec `php artisan test`).
