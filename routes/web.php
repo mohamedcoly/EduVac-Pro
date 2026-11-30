@@ -47,8 +47,8 @@ Route::middleware(['auth', 'verified', 'role:teacher'])->group(function (): void
 });
 
 Route::middleware(['auth', 'verified', 'role:school_manager|school_recruiter|platform_admin'])->group(function (): void {
-    Route::get('/etablissement/abonnement', [PricingController::class, 'subscription'])->name('school-subscription');
-    Route::post('/etablissement/abonnement/demande', [PricingController::class, 'requestPlan'])->middleware('throttle:5,1')->name('school-subscription.request');
+    Route::get('/etablissement/abonnement', [PricingController::class, 'subscription'])->middleware('role:school_manager|school_recruiter')->name('school-subscription');
+    Route::post('/etablissement/abonnement/demande', [PricingController::class, 'requestPlan'])->middleware('throttle:5,1')->middleware('role:school_manager|school_recruiter')->name('school-subscription.request');
     Route::get('/etablissement/offres', [SchoolJobOfferController::class, 'index'])->name('school-offers.index');
     Route::get('/etablissement/offres/creer', [SchoolJobOfferController::class, 'create'])->name('school-offers.create');
     Route::post('/etablissement/offres', [SchoolJobOfferController::class, 'store'])->name('school-offers.store');
