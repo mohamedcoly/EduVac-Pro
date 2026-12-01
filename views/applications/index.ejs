@@ -1,0 +1,136 @@
+<%- include('../partials/shell-start', { pageTitle: isTeacher ? 'Mes candidatures' : 'Candidatures reçues' }) %>
+<%
+  const appStatusLabels = {
+    submitted: { label: 'Envoyée', cls: 'status-neutral' },
+    shortlisted: { label: 'Présélectionnée', cls: 'status-warn' },
+    interview: { label: 'Entretien', cls: 'status-warn' },
+    selected: { label: 'Retenue', cls: 'status-success' },
+    rejected: { label: 'Non retenue', cls: 'status-danger' },
+    withdrawn: { label: 'Retirée', cls: 'status-neutral' },
+  };
+%>
+
+<div class="page-head">
+  <div>
+    <h1><%= isTeacher ? 'Mes candidatures' : 'Candidatures reçues' %></h1>
+    <p class="page-subtitle">
+      <%= isTeacher ? 'Suivez l’état de vos candidatures, vos entretiens et vos propositions de mission.' : 'Évaluez les dossiers, planifiez des entretiens et envoyez vos propositions de mission.' %>
+    </p>
+  </div>
+</div>
+
+<% if (applications.length === 0) { %>
+  <div class="panel">
+    <strong>Aucune candidature pour le moment.</strong>
+    <p class="muted" style="margin:6px 0 0">
+      <%= isTeacher ? 'Explorez les offres disponibles pour soumettre votre première candidature.' : 'Les candidatures des enseignants apparaîtront ici dès qu’un profil postulera à vos offres.' %>
+    </p>
+  </div>
+<% } else { %>
+  <% applications.forEach(function(item){ const application = item.application; const offer = item.offer; const st = appStatusLabels[application.status] || { label: application.status, cls: 'status-neutral' }; %>
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 style="font-size:19px"><%= offer.title %></h2>
+          <div class="meta-line" style="margin-top:6px">
+            <span><%= item.school.name %></span>
+            <span class="meta-sep">·</span>
+            <span><%= offer.city %></span>
+            <% if (item.subject) { %><span class="meta-sep">·</span><span><%= item.subject.name %></span><% } %>
+            <span class="meta-sep">·</span>
+            <span>Enseignant : <strong><%= item.teacherProfile.firstName %> <%= item.teacherProfile.lastName %></strong></span>
+            <span class="meta-sep">·</span>
+            <span class="tabular-nums">Envoyée le <%= formatDateTime(application.submittedAt) %></span>
+          </div>
+        </div>
+        <span class="status-label <%= st.cls %>"><%= st.label %></span>
+      </div>
+
+      <% if (application.coverMessage) { %>
+        <p style="margin:0 0 16px;color:var(--text-secondary)"><%= application.coverMessage %></p>
+      <% } %>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <form method="POST" action="/messages/application/<%= application.id %>/start">
+          <button type="submit" class="btn btn-secondary">Ouvrir la messagerie</button>
+        </form>
+        <% if (!isTeacher && item.teacherDocument) { %>
+          <a href="/documents/<%= item.teacherDocument.id %>/download" class="btn btn-ghost">Télécharger le CV</a>
+        <% } %>
+        <% if (isTeacher && (application.status === 'submitted' || application.status === 'shortlisted')) { %>
+          <form method="POST" action="/mes-candidatures/<%= application.id %>/retirer">
+            <input type="hidden" name="_method" value="PATCH">
+            <button type="submit" class="btn btn-danger">Retirer ma candidature</button>
+          </form>
+        <% } %>
+      </div>
+
+      <% if (!isTeacher) { %>
+        <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-hairline)">
+          <form method="POST" action="/etablissement/candidatures/<%= application.id %>/statut" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+            <input type="hidden" name="_method" value="PATCH">
+            <div class="field" style="margin-bottom:0;min-width:220px">
+              <label>Décision sur la candidature</label>
+              <select name="status">
+                <option value="shortlisted" <%= application.status === 'shortlisted' ? 'selected' : '' %>>Présélectionner</option>
+                <option value="interview" <%= application.status === 'interview' ? 'selected' : '' %>>Entretien</option>
+                <option value="selected" <%= application.status === 'selected' ? 'selected' : '' %>>Retenir</option>
+                <option value="rejected" <%= application.status === 'rejected' ? 'selected' : '' %>>Rejeter</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+          </form>
+        </div>
+
+        <% if (application.status === 'shortlisted' || application.status === 'interview') { %>
+          <form method="POST" action="/etablissement/candidatures/<%= application.id %>/entretiens" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-hairline)">
+            <h3 style="font-size:16px;margin-bottom:12px">Planifier un entretien</h3>
+            <div class="grid-auto">
+              <div class="field"><label>Date et heure</label><input type="datetime-local" name="scheduled_at" required></div>
+              <div class="field"><label>Format</label><select name="format" required><option value="in_person">Présentiel</option><option value="online">En ligne</option><option value="phone">Téléphonique</option></select></div>
+              <div class="field"><label>Adresse ou lien</label><input name="location_or_link" maxlength="500" placeholder="Salle ou lien visio"></div>
+            </div>
+            <div class="field"><label>Notes internes (non visibles par l’enseignant)</label><textarea name="internal_notes" maxlength="3000"></textarea></div>
+            <button type="submit" class="btn btn-primary">Planifier l’entretien</button>
+          </form>
+        <% } %>
+
+        <% if (application.status === 'selected' && !item.mission) { %>
+          <form method="POST" action="/etablissement/candidatures/<%= application.id %>/mission" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-hairline)">
+            <h3 style="font-size:16px;margin-bottom:12px">Proposer une mission</h3>
+            <div class="grid-auto">
+              <div class="field"><label>Date de début</label><input type="date" name="starts_on" required></div>
+              <div class="field"><label>Date de fin (facultative)</label><input type="date" name="ends_on"></div>
+              <div class="field"><label>Heures par semaine</label><input type="number" name="weekly_hours" min="1" max="60"></div>
+              <div class="field"><label>Rémunération (FCFA)</label><input type="number" name="pay_amount_fcfa" min="1" max="100000000" required></div>
+              <div class="field"><label>Fréquence de paiement</label><select name="payment_frequency" required><option value="hourly">Par heure</option><option value="weekly">Par semaine</option><option value="monthly">Par mois</option><option value="fixed">Forfait</option></select></div>
+              <div class="field"><label>Adresse de l’établissement</label><input name="workplace_address" maxlength="500"></div>
+            </div>
+            <div class="field"><label>Description des tâches et responsabilités</label><textarea name="mission_description" minlength="20" maxlength="5000" required></textarea></div>
+            <div class="field"><label>Jours et horaires prévus</label><textarea name="schedule_details" maxlength="3000"></textarea></div>
+            <button type="submit" class="btn btn-primary">Envoyer la proposition de mission</button>
+          </form>
+        <% } %>
+      <% } %>
+
+      <% if (item.interviews.length) { %>
+        <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-hairline)">
+          <h3 style="font-size:16px;margin-bottom:12px">Entretiens</h3>
+          <div class="list-divider">
+            <% item.interviews.forEach(function(interview){ %>
+              <%- include('../interviews/card', { interview, isTeacher }) %>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (item.mission) { %>
+        <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-hairline)">
+          <%- include('../missions/card', { mission: item.mission, isTeacher }) %>
+        </div>
+      <% } %>
+    </article>
+  <% }); %>
+<% } %>
+
+<%- include('../partials/shell-end') %>

@@ -1,0 +1,78 @@
+<%- include('../../partials/shell-start', { pageTitle: 'Matching — ' + offer.title }) %>
+
+<div style="margin-bottom:16px">
+  <a class="btn btn-ghost" href="/etablissement/offres">← Retour aux offres</a>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>Enseignants recommandés</h1>
+    <div class="meta-line" style="margin-top:6px">
+      <strong><%= offer.title %></strong>
+      <span class="meta-sep">·</span>
+      <span><%= school.name %></span>
+      <% if (subject) { %><span class="meta-sep">·</span><span><%= subject.name %></span><% } %>
+      <% if (schoolLevel) { %><span class="meta-sep">·</span><span><%= schoolLevel.name %></span><% } %>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <strong>Méthode de classement</strong>
+  <p class="muted" style="margin:6px 0 0;font-size:14px">
+    Le score sur 100 combine matière (30), niveau (25), localisation (20), disponibilité déclarée (15) et expérience (10). Il aide à prioriser les profils ; il ne remplace pas l’examen du CV et un entretien.
+  </p>
+</div>
+
+<% if (matches.length === 0) { %>
+  <div class="panel">
+    Aucun enseignant vérifié et disponible pour le moment. Ajustez les critères de l’offre ou consultez l’annuaire.
+  </div>
+<% } else { %>
+  <div class="panel">
+    <div class="list-divider">
+      <% matches.forEach(function(match){ const teacher = match.profile; %>
+        <article>
+          <div class="list-row" style="margin-bottom:10px">
+            <div>
+              <h2 style="font-size:18px"><%= teacher.firstName %> <%= teacher.lastName %></h2>
+              <div class="meta-line" style="margin-top:4px">
+                <span><%= teacher.city %></span>
+                <span class="meta-sep">·</span>
+                <span class="tabular-nums"><%= teacher.yearsExperience %> an(s) d’expérience</span>
+                <span class="meta-sep">·</span>
+                <span class="tabular-nums">Profil <%= teacher.profileCompletion %>%</span>
+              </div>
+            </div>
+            <div class="tabular-nums" style="font-size:22px;font-weight:700;color:var(--accent)">
+              <%= match.score %>/100
+            </div>
+          </div>
+
+          <div class="progress-track" style="margin-bottom:14px">
+            <div class="progress-fill" style="width:<%= match.score %>%"></div>
+          </div>
+
+          <div class="meta-line" style="margin-bottom:12px">
+            <span><strong>Matières :</strong> <%= match.subjects.map(s => s.name).join(', ') || '—' %></span>
+            <span class="meta-sep">·</span>
+            <span><strong>Niveaux :</strong> <%= match.schoolLevels.map(l => l.name).join(', ') || '—' %></span>
+            <span class="meta-sep">·</span>
+            <span><strong>Mobilité :</strong> <%= (teacher.mobilityAreas && teacher.mobilityAreas.length) ? teacher.mobilityAreas.join(', ') : 'Non précisée' %></span>
+          </div>
+
+          <div class="grid-auto" style="background:var(--bg-canvas);padding:12px 14px;border-radius:var(--radius-md)">
+            <% Object.values(match.criteria).forEach(function(criterion){ %>
+              <div>
+                <div class="tabular-nums" style="font-weight:700;font-size:14px"><%= criterion.score %>/<%= criterion.max %></div>
+                <div class="muted" style="font-size:12px"><%= criterion.label %></div>
+              </div>
+            <% }); %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../../partials/shell-end') %>

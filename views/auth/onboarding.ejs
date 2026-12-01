@@ -1,0 +1,142 @@
+<%- include('../partials/head', { pageTitle: 'Finaliser votre profil' }) %>
+<style>
+  .onboard-wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 18px;
+  }
+  .onboard-box {
+    width: 100%;
+    max-width: 600px;
+  }
+  .onboard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .onboard-brand {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .role-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0 20px;
+  }
+  .role-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .role-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .role-option.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  @media (max-width: 520px) {
+    .role-selector { grid-template-columns: 1fr; }
+  }
+</style>
+<body>
+  <div class="onboard-wrap">
+    <div class="onboard-box">
+      <div class="onboard-top">
+        <div style="display:flex;align-items:center;gap:12px">
+          <a href="/" class="btn btn-secondary back-nav-btn" onclick="if(window.history.length>1 && document.referrer && new URL(document.referrer).origin===window.location.origin && new URL(document.referrer).pathname!==window.location.pathname){event.preventDefault();window.history.back();}">← Retour</a>
+          <span class="onboard-brand">EduVac Pro</span>
+        </div>
+        <form method="POST" action="/deconnexion">
+          <button type="submit" class="btn btn-ghost">Changer de compte</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h1 style="font-size:26px;margin-bottom:6px">Bienvenue <%= user.name %></h1>
+        <p class="muted" style="margin-top:0">
+          Connecté avec <strong class="tabular-nums"><%= user.email %></strong>. Choisissez votre type d’espace pour finaliser votre accès.
+        </p>
+
+        <% if (flashErrors && flashErrors.length) { %>
+          <div class="alert alert-error" role="alert"><%= flashErrors.join(' ') %></div>
+        <% } %>
+
+        <form method="POST" action="/onboarding">
+          <div class="role-selector" role="radiogroup" aria-label="Type d'espace">
+            <label class="role-option is-selected" id="opt-teacher">
+              <input type="radio" name="account_type" value="teacher" checked>
+              <strong style="font-size:14px">Enseignant vacataire</strong>
+              <span class="muted" style="font-size:12px">Compléter mon profil et postuler</span>
+            </label>
+            <label class="role-option" id="opt-school">
+              <input type="radio" name="account_type" value="school">
+              <strong style="font-size:14px">Établissement scolaire</strong>
+              <span class="muted" style="font-size:12px">Publier des besoins de vacation</span>
+            </label>
+          </div>
+
+          <div id="teacher-fields" class="grid-2" style="gap:12px">
+            <div class="field">
+              <label for="first_name">Prénom</label>
+              <input id="first_name" name="first_name" value="<%= user.name.split(' ')[0] || '' %>">
+            </div>
+            <div class="field">
+              <label for="last_name">Nom</label>
+              <input id="last_name" name="last_name" value="<%= user.name.split(' ').slice(1).join(' ') || '' %>">
+            </div>
+          </div>
+
+          <div id="school-fields" class="field" hidden>
+            <label for="school_name">Nom de l’établissement</label>
+            <input id="school_name" name="school_name" placeholder="Ex. Collège Saint-Exupéry Dakar">
+          </div>
+
+          <div class="grid-2" style="gap:12px">
+            <div class="field">
+              <label for="phone">Téléphone</label>
+              <input id="phone" name="phone" type="tel" placeholder="+221 77 000 00 00">
+            </div>
+            <div class="field">
+              <label for="city">Ville</label>
+              <input id="city" name="city" value="Dakar">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">
+            Accéder à mon espace
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+<script>
+function toggleRole() {
+  var type = document.querySelector('input[name="account_type"]:checked')?.value;
+  document.getElementById('teacher-fields').hidden = type !== 'teacher';
+  document.getElementById('school-fields').hidden = type !== 'school';
+  document.getElementById('opt-teacher').classList.toggle('is-selected', type === 'teacher');
+  document.getElementById('opt-school').classList.toggle('is-selected', type === 'school');
+}
+document.querySelectorAll('input[name="account_type"]').forEach(function (el) {
+  el.addEventListener('change', toggleRole);
+});
+toggleRole();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<%- include('../partials/shell-start', { pageTitle: 'Messagerie' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Messagerie</h1>
+    <p class="page-subtitle">Échanges sécurisés entre enseignants et établissements, liés à chaque candidature.</p>
+  </div>
+</div>
+
+<% if (conversations.length === 0) { %>
+  <div class="panel">
+    <strong>Aucune conversation pour le moment.</strong>
+    <p class="muted" style="margin:6px 0 0">Une conversation peut être ouverte directement depuis une candidature.</p>
+  </div>
+<% } else { %>
+  <div class="panel">
+    <div class="list-divider">
+      <% conversations.forEach(function(item){ const conversation = item.conversation; %>
+        <article class="list-row" style="align-items:center">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong style="font-size:16px"><%= item.school ? item.school.name : 'Établissement' %></strong>
+              <% if (item.unreadCount) { %>
+                <span class="status-label status-success tabular-nums"><%= item.unreadCount %> non lu(s)</span>
+              <% } %>
+            </div>
+            <div class="meta-line" style="margin-top:4px">
+              <span>Enseignant : <%= item.teacherUser ? item.teacherUser.name : 'Profil' %></span>
+              <span class="meta-sep">·</span>
+              <span class="tabular-nums"><%= conversation.lastMessageAt ? formatDateTime(conversation.lastMessageAt) : 'Conversation créée' %></span>
+            </div>
+          </div>
+          <a href="/messages/<%= conversation.id %>" class="btn btn-primary">Ouvrir</a>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../partials/shell-end') %>

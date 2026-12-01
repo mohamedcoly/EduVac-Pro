@@ -1,0 +1,48 @@
+    </main>
+  </div>
+</div>
+<script>
+function toggleMobileSidebar(open) {
+  var sidebar = document.getElementById('appSidebar');
+  var backdrop = document.getElementById('sidebarBackdrop');
+  if (!sidebar || !backdrop) return;
+  sidebar.classList.toggle('is-open', open);
+  backdrop.classList.toggle('is-open', open);
+}
+function goBackWithFallback(fallbackUrl) {
+  try {
+    if (window.history.length > 1 && document.referrer) {
+      var refUrl = new URL(document.referrer);
+      if (refUrl.origin === window.location.origin && refUrl.pathname !== window.location.pathname) {
+        window.history.back();
+        return;
+      }
+    }
+  } catch (e) {}
+  window.location.href = fallbackUrl || '/dashboard';
+}
+window.addEventListener('pageshow', function (event) {
+  if (event.persisted) {
+    fetch('/api/session-check', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d || !d.authenticated) window.location.replace('/connexion'); })
+      .catch(function () { window.location.replace('/connexion'); });
+  }
+});
+document.querySelectorAll('form[action="/deconnexion"]').forEach(function (form) {
+  form.addEventListener('submit', function () {
+    try {
+      sessionStorage.clear();
+      for (var i = localStorage.length - 1; i >= 0; i -= 1) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('firebase:') === 0) localStorage.removeItem(k);
+      }
+      if (window.indexedDB && typeof window.indexedDB.deleteDatabase === 'function') {
+        window.indexedDB.deleteDatabase('firebaseLocalStorageDb');
+      }
+    } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

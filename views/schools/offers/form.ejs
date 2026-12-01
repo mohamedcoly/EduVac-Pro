@@ -1,0 +1,88 @@
+<%- include('../../partials/shell-start', { pageTitle: offer ? 'Modifier l’offre' : 'Créer une offre' }) %>
+
+<div style="margin-bottom:16px">
+  <a href="/etablissement/offres" class="btn btn-ghost">← Retour aux offres</a>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1><%= offer ? 'Modifier l’offre' : 'Créer une offre de vacation' %></h1>
+    <p class="page-subtitle">Décrivez précisément la matière, le niveau, le volume horaire et les conditions en FCFA.</p>
+  </div>
+</div>
+
+<form method="POST" action="<%= offer ? '/etablissement/offres/' + offer.id : '/etablissement/offres' %>">
+  <% if (offer) { %><input type="hidden" name="_method" value="PUT"><% } %>
+  <section class="panel">
+    <div class="grid-auto">
+      <div class="field">
+        <label>Établissement</label>
+        <select name="school_id" required>
+          <% schools.forEach(function(school){ %>
+            <option value="<%= school.id %>" <%= offer && offer.schoolId === school.id ? 'selected' : '' %>><%= school.name %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Intitulé du poste</label>
+        <input name="title" required maxlength="180" value="<%= offer ? offer.title : (oldInput.title || '') %>" placeholder="Ex. Professeur de mathématiques">
+      </div>
+      <div class="field">
+        <label>Matière</label>
+        <select name="subject_id" required>
+          <% subjects.forEach(function(subject){ %>
+            <option value="<%= subject.id %>" <%= offer && offer.subjectId === subject.id ? 'selected' : '' %>><%= subject.name %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Niveau</label>
+        <select name="school_level_id" required>
+          <% schoolLevels.forEach(function(level){ %>
+            <option value="<%= level.id %>" <%= offer && offer.schoolLevelId === level.id ? 'selected' : '' %>><%= level.name %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ville</label>
+        <input name="city" required value="<%= offer ? offer.city : (oldInput.city || 'Dakar') %>">
+      </div>
+      <div class="field">
+        <label>Adresse / quartier</label>
+        <input name="address" value="<%= offer ? (offer.address || '') : (oldInput.address || '') %>">
+      </div>
+      <div class="field">
+        <label>Heures par semaine</label>
+        <input type="number" name="weekly_hours" min="1" max="40" value="<%= offer && offer.weeklyHours ? offer.weeklyHours : '' %>">
+      </div>
+      <div class="field">
+        <label>Date de début</label>
+        <input type="date" name="starts_on" value="<%= offer && offer.startsOn ? offer.startsOn : '' %>">
+      </div>
+      <div class="field">
+        <label>Date limite de candidature</label>
+        <input type="date" name="application_deadline" value="<%= offer && offer.applicationDeadline ? offer.applicationDeadline : '' %>">
+      </div>
+      <div class="field">
+        <label>Salaire minimum (FCFA)</label>
+        <input type="number" name="salary_min_fcfa" min="0" value="<%= offer && offer.salaryMinFcfa !== null ? offer.salaryMinFcfa : '' %>">
+      </div>
+      <div class="field">
+        <label>Salaire maximum (FCFA)</label>
+        <input type="number" name="salary_max_fcfa" min="0" value="<%= offer && offer.salaryMaxFcfa !== null ? offer.salaryMaxFcfa : '' %>">
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:0">
+      <label>Description et missions</label>
+      <textarea name="description" required minlength="30"><%= offer ? offer.description : (oldInput.description || '') %></textarea>
+    </div>
+  </section>
+
+  <div style="margin-top:20px;display:flex;gap:10px;align-items:center">
+    <button type="submit" class="btn btn-primary"><%= offer ? 'Enregistrer les modifications' : 'Enregistrer en brouillon' %></button>
+    <a href="/etablissement/offres" class="btn btn-secondary">Annuler</a>
+  </div>
+</form>
+
+<%- include('../../partials/shell-end') %>

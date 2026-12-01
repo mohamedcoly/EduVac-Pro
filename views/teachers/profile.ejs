@@ -1,0 +1,182 @@
+<%- include('../partials/shell-start', { pageTitle: 'Mon profil enseignant' }) %>
+<style>
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .check-item input {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+  }
+</style>
+
+<div class="page-head">
+  <div>
+    <h1>Mon profil enseignant</h1>
+    <p class="page-subtitle">Complétez vos informations, matières et justificatifs pour maximiser votre visibilité auprès des établissements.</p>
+  </div>
+  <span class="status-label status-neutral"><%= profile.verificationStatus.replace('_', ' ') %></span>
+</div>
+
+<section class="panel">
+  <div class="meta-line" style="justify-content:space-between;margin-bottom:8px">
+    <strong>Complétude du dossier</strong>
+    <span class="tabular-nums"><strong><%= profile.profileCompletion %>%</strong></span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" style="width:<%= profile.profileCompletion %>%"></div>
+  </div>
+</section>
+
+<form method="POST" action="/mon-profil" style="margin-top:20px">
+  <input type="hidden" name="_method" value="PUT">
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Informations personnelles et professionnelles</h2>
+    </div>
+    <div class="grid-auto">
+      <div class="field"><label>Prénom</label><input name="first_name" value="<%= profile.firstName %>" required></div>
+      <div class="field"><label>Nom</label><input name="last_name" value="<%= profile.lastName %>" required></div>
+      <div class="field"><label>Téléphone</label><input name="phone" value="<%= profile.phone || '' %>"></div>
+      <div class="field"><label>Ville</label><input name="city" value="<%= profile.city %>" required></div>
+      <div class="field"><label>Années d’expérience</label><input type="number" min="0" max="60" name="years_experience" value="<%= profile.yearsExperience %>" required></div>
+      <div class="field"><label>Rayon de mobilité (km)</label><input name="mobility_radius_km" value="<%= profile.mobilityRadiusKm || '' %>" placeholder="Ex. 15"></div>
+    </div>
+    <div class="field">
+      <label>Présentation professionnelle</label>
+      <textarea name="biography" maxlength="2000"><%= profile.biography || '' %></textarea>
+    </div>
+    <div class="field">
+      <label class="check-item" style="width:fit-content">
+        <input type="checkbox" name="is_available" value="1" <%= profile.isAvailable ? 'checked' : '' %>>
+        <span>Disponible pour de nouvelles vacations</span>
+      </label>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Zones de mobilité (une zone par ligne)</label>
+      <textarea name="mobility_areas_text" placeholder="Yoff&#10;Plateau&#10;Parcelles Assainies"><%= (profile.mobilityAreas || []).join('\n') %></textarea>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Matières enseignées</h2>
+    </div>
+    <div class="check-grid">
+      <% subjects.forEach(function(subject){ %>
+        <label class="check-item">
+          <input type="checkbox" name="subject_ids" value="<%= subject.id %>" <%= profile.subjectIds.includes(subject.id) ? 'checked' : '' %>>
+          <span><%= subject.name %></span>
+        </label>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Niveaux d’enseignement</h2>
+    </div>
+    <div class="check-grid">
+      <% schoolLevels.forEach(function(level){ %>
+        <label class="check-item">
+          <input type="checkbox" name="school_level_ids" value="<%= level.id %>" <%= profile.schoolLevelIds.includes(level.id) ? 'checked' : '' %>>
+          <span><%= level.name %></span>
+        </label>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Disponibilités hebdomadaires</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Définissez vos créneaux réguliers de disponibilité.</p>
+      </div>
+    </div>
+    <% const slotCount = Math.max(3, profile.availabilities.length); %>
+    <% const days = {1:'Lundi',2:'Mardi',3:'Mercredi',4:'Jeudi',5:'Vendredi',6:'Samedi',7:'Dimanche'}; %>
+    <% for(let i = 0; i < slotCount; i++) { const slot = profile.availabilities[i]; %>
+      <div class="grid-auto" style="margin-bottom:12px">
+        <div class="field" style="margin-bottom:0">
+          <label>Jour</label>
+          <select name="availabilities[<%= i %>][weekday]">
+            <option value="">—</option>
+            <% Object.entries(days).forEach(function([day, label]){ %>
+              <option value="<%= day %>" <%= slot && String(slot.weekday) === day ? 'selected' : '' %>><%= label %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Début</label>
+          <input type="time" name="availabilities[<%= i %>][starts_at]" value="<%= slot ? slot.startsAt : '' %>">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Fin</label>
+          <input type="time" name="availabilities[<%= i %>][ends_at]" value="<%= slot ? slot.endsAt : '' %>">
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <div style="margin:20px 0">
+    <button type="submit" class="btn btn-primary">Enregistrer mon profil</button>
+  </div>
+</form>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">CV, diplômes et certificats</h2>
+  </div>
+  <form method="POST" action="/mes-documents" enctype="multipart/form-data">
+    <div class="grid-2">
+      <div class="field">
+        <label>Type de document</label>
+        <select name="type" required>
+          <option value="cv">CV</option>
+          <option value="diploma">Diplôme</option>
+          <option value="certificate">Certificat</option>
+          <option value="identity">Pièce d’identité</option>
+          <option value="other">Autre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fichier (PDF, DOC ou DOCX — 10 Mo max.)</label>
+        <input type="file" name="document" accept=".pdf,.doc,.docx" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-secondary">Ajouter le document</button>
+  </form>
+
+  <% if (documents && documents.length) { %>
+    <div class="list-divider" style="margin-top:20px">
+      <% documents.forEach(function(doc){ %>
+        <div class="list-row">
+          <div>
+            <strong><%= doc.originalName %></strong>
+            <div class="meta-line" style="margin-top:4px">
+              <span><%= doc.type %></span>
+              <span class="meta-sep">·</span>
+              <span><%= doc.verificationStatus %></span>
+            </div>
+          </div>
+          <a href="/documents/<%= doc.id %>/download" class="btn btn-ghost">Télécharger</a>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/shell-end') %>
