@@ -1,0 +1,87 @@
+<%- include('../../partials/shell-start', { pageTitle: 'Annuaire enseignants' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Annuaire des enseignants</h1>
+    <p class="page-subtitle">Consultez les professeurs vacataires vérifiés et disponibles selon la matière, le niveau et la zone.</p>
+  </div>
+</div>
+
+<form class="panel" method="GET">
+  <div class="grid-auto">
+    <div class="field" style="margin-bottom:0">
+      <label for="dir-q">Nom ou ville</label>
+      <input id="dir-q" name="q" value="<%= filters.q %>" placeholder="Ex. Ndiaye, Dakar">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="dir-subject">Matière</label>
+      <select id="dir-subject" name="subject_id">
+        <option value="">Toutes les matières</option>
+        <% subjects.forEach(function(s){ %><option value="<%= s.id %>" <%= filters.subject_id === String(s.id) ? 'selected' : '' %>><%= s.name %></option><% }); %>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="dir-level">Niveau</label>
+      <select id="dir-level" name="school_level_id">
+        <option value="">Tous les niveaux</option>
+        <% schoolLevels.forEach(function(l){ %><option value="<%= l.id %>" <%= filters.school_level_id === String(l.id) ? 'selected' : '' %>><%= l.name %></option><% }); %>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="dir-city">Ville / quartier</label>
+      <input id="dir-city" name="city" value="<%= filters.city %>" placeholder="Ex. Plateau">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="dir-exp">Expérience min. (ans)</label>
+      <input id="dir-exp" type="number" min="0" name="min_experience" value="<%= filters.min_experience %>" placeholder="Ex. 2">
+    </div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:10px">
+    <button type="submit" class="btn btn-primary">Filtrer les profils</button>
+    <a href="/etablissement/enseignants" class="btn btn-ghost">Réinitialiser</a>
+  </div>
+</form>
+
+<% if (teachers.length === 0) { %>
+  <div class="panel">Aucun enseignant ne correspond à ces critères.</div>
+<% } else { %>
+  <div class="panel">
+    <div class="list-divider">
+      <% teachers.forEach(function(item){ const teacher = item.profile; %>
+        <article>
+          <div class="list-row">
+            <div>
+              <h2 style="font-size:18px;margin-bottom:4px"><%= teacher.firstName %> <%= teacher.lastName %></h2>
+              <div class="meta-line">
+                <span><%= teacher.city %></span>
+                <span class="meta-sep">·</span>
+                <span class="tabular-nums"><%= teacher.yearsExperience %> an(s) d’expérience</span>
+                <span class="meta-sep">·</span>
+                <span class="tabular-nums">Profil <%= teacher.profileCompletion %>%</span>
+              </div>
+            </div>
+            <span class="status-label <%= teacher.verificationStatus === 'verified' ? 'status-success' : 'status-warn' %>">
+              <%= teacher.verificationStatus === 'verified' ? 'Vérifié' : teacher.verificationStatus %>
+            </span>
+          </div>
+
+          <% if (teacher.biography) { %>
+            <p class="muted" style="margin:10px 0;font-size:14px"><%= teacher.biography %></p>
+          <% } %>
+
+          <div class="meta-line" style="margin-top:8px">
+            <span><strong>Matières :</strong> <%= item.subjects.map(s => s.name).join(', ') || 'À préciser' %></span>
+            <span class="meta-sep">·</span>
+            <span><strong>Niveaux :</strong> <%= item.schoolLevels.map(l => l.name).join(', ') || 'À préciser' %></span>
+            <% if (teacher.mobilityAreas && teacher.mobilityAreas.length) { %>
+              <span class="meta-sep">·</span>
+              <span><strong>Zones :</strong> <%= teacher.mobilityAreas.join(', ') %></span>
+            <% } %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../../partials/shell-end') %>

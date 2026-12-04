@@ -1,0 +1,412 @@
+<%- include('./partials/head', { pageTitle: 'Recrutement scolaire au Sénégal' }) %>
+<style>
+  .landing-header {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-hairline);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .landing-header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .landing-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .landing-nav a {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .landing-nav a:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .landing-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .hero-section {
+    padding: 56px 0 40px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 40px;
+    align-items: stretch;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 0;
+  }
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    font-size: clamp(2.25rem, 4vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.06;
+    text-wrap: balance;
+    max-width: 16ch;
+    margin-bottom: 18px;
+  }
+  .hero-lead {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 54ch;
+    margin: 0 0 28px;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero-media {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+    min-height: 360px;
+  }
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-media-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+    color: #ffffff;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.08) 55%, transparent 100%);
+    pointer-events: none;
+  }
+  .hero-media-caption {
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+  .proof-strip {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+  }
+  .proof-cell {
+    padding: 20px 24px;
+  }
+  .proof-cell + .proof-cell {
+    border-left: 1px solid var(--border-hairline);
+  }
+  .proof-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .proof-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .section-block {
+    padding: 56px 0;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .section-head {
+    max-width: 640px;
+    margin-bottom: 32px;
+  }
+  .section-head h2 {
+    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    font-weight: 700;
+    text-wrap: balance;
+    margin-bottom: 10px;
+  }
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .bento-wide {
+    grid-column: span 2;
+  }
+  .step-index {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .role-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .role-list {
+    margin: 16px 0 24px;
+    padding-left: 18px;
+    color: var(--text-secondary);
+  }
+  .role-list li + li {
+    margin-top: 8px;
+  }
+  .landing-footer {
+    border-top: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    padding: 28px 0;
+    margin-top: 32px;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  @media (max-width: 960px) {
+    .landing-nav { display: none; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-media { min-height: 260px; }
+    .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .proof-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--border-hairline); }
+    .proof-cell:nth-child(4) { border-top: 1px solid var(--border-hairline); }
+    .bento-grid { grid-template-columns: 1fr; }
+    .bento-wide { grid-column: auto; }
+    .role-split { grid-template-columns: 1fr; }
+  }
+</style>
+<body>
+  <header class="landing-header">
+    <div class="landing-header-inner">
+      <a href="/" class="brand-wordmark">EduVac Pro</a>
+      <nav class="landing-nav" aria-label="Navigation principale">
+        <a href="#fonctionnement">Fonctionnement</a>
+        <a href="#espaces">Enseignants</a>
+        <a href="#espaces">Établissements</a>
+        <a href="#offres">Offres récentes</a>
+      </nav>
+      <a href="<%= user ? '/dashboard' : '/connexion' %>" class="btn btn-primary">
+        <%= user ? 'Mon espace' : 'Se connecter' %>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="landing-container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-kicker">Recrutement scolaire · Dakar &amp; régions du Sénégal</div>
+            <h1 class="hero-title">Trouvez le bon professeur vacataire au bon moment.</h1>
+            <p class="hero-lead">
+              EduVac Pro met en relation les établissements scolaires vérifiés avec des enseignants disponibles, qualifiés et évalués selon la matière, le niveau et la zone de mobilité.
+            </p>
+            <div class="hero-actions">
+              <a href="<%= user ? '/dashboard' : '/inscription' %>" class="btn btn-primary">
+                <%= user ? 'Accéder à mon espace' : 'Créer un espace' %>
+              </a>
+              <% if (!user) { %>
+                <a href="/connexion" class="btn btn-secondary">Se connecter</a>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <img
+              src="/assets/images/hero_dakar_classroom_1796056096593.jpg"
+              alt="Professeur de mathématiques enseignant dans un lycée à Dakar"
+              referrerPolicy="no-referrer"
+            >
+            <div class="hero-media-fallback">
+              <div class="hero-media-caption">Lycées, collèges et instituts · Dakar, Pikine, Rufisque, Thiès</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proof-strip" aria-label="Repères de la plateforme">
+          <div class="proof-cell">
+            <div class="proof-num">24 h</div>
+            <div class="proof-label">Mise en relation ciblée</div>
+          </div>
+          <div class="proof-cell">
+            <div class="proof-num"><%= subjectsCount || 12 %></div>
+            <div class="proof-label">Matières du programme officiel</div>
+          </div>
+          <div class="proof-cell">
+            <div class="proof-num">100 %</div>
+            <div class="proof-label">Établissements et CV vérifiés</div>
+          </div>
+          <div class="proof-cell">
+            <div class="proof-num"><%= featuredOffers.length %>+</div>
+            <div class="proof-label">Vacations ouvertes ce mois</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fonctionnement" class="section-block">
+      <div class="landing-container">
+        <div class="section-head">
+          <h2>Un recrutement structuré, de l’annonce à la prise de poste.</h2>
+          <p class="muted">Chaque étape est tracée pour réduire les délais de remplacement et sécuriser les interventions pédagogiques.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="panel bento-wide">
+            <div class="step-index">01. Vérification &amp; dossiers complets</div>
+            <h3>Des profils enseignants documentés avant la mise en relation</h3>
+            <p class="muted">
+              Les enseignants renseignent leurs matières, niveaux (Primaire au Supérieur), créneaux hebdomadaires, zones d’intervention et joignent CV et diplômes vérifiés par l’équipe EduVac Pro.
+            </p>
+          </article>
+          <article class="panel">
+            <div class="step-index">02. Matching sur 100</div>
+            <h3>Classement multicritère</h3>
+            <p class="muted">
+              Score transparent combinant matière (30), niveau (25), localisation (20), disponibilité (15) et expérience (10).
+            </p>
+          </article>
+          <article class="panel">
+            <div class="step-index">03. Entretiens</div>
+            <h3>Planification directe</h3>
+            <p class="muted">
+              Invitations en présentiel, visioconférence ou téléphone avec réponse et confirmation directe de l’enseignant.
+            </p>
+          </article>
+          <article class="panel bento-wide">
+            <div class="step-index">04. Messagerie &amp; mission</div>
+            <h3>Accord de vacation clair en FCFA et suivi des candidatures</h3>
+            <p class="muted">
+              Chaque candidature présélectionnée ouvre un fil de messagerie dédié et permet l’envoi d’une proposition de mission précisant volume horaire, rémunération et calendrier.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="espaces" class="section-block">
+      <div class="landing-container">
+        <div class="role-split">
+          <article class="panel">
+            <h3>Pour les Enseignants vacataires</h3>
+            <p class="muted">Valorisez votre parcours académique et recevez des propositions adaptées à votre emploi du temps.</p>
+            <ul class="role-list">
+              <li>Profil complet avec matières, niveaux et quartiers de mobilité</li>
+              <li>Dépôt sécurisé de CV, diplômes et attestations</li>
+              <li>Candidatures en un clic et suivi des entretiens et missions</li>
+            </ul>
+            <a href="/inscription?role=teacher" class="btn btn-primary">Créer un compte enseignant</a>
+          </article>
+
+          <article class="panel">
+            <h3>Pour les Établissements scolaires</h3>
+            <p class="muted">Publiez vos besoins urgents ou planifiés et identifiez immédiatement les profils disponibles.</p>
+            <ul class="role-list">
+              <li>Publication d’offres par matière, niveau et rémunération FCFA</li>
+              <li>Matching automatique et annuaire des enseignants vérifiés</li>
+              <li>Gestion des entretiens, messagerie et propositions de mission</li>
+            </ul>
+            <a href="/inscription?role=school" class="btn btn-secondary">Inscrire un établissement</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="offres" class="section-block">
+      <div class="landing-container">
+        <div class="panel-header" style="border-bottom:0;margin-bottom:16px;padding-bottom:0">
+          <div>
+            <h2>Vacations publiées récemment</h2>
+            <p class="muted">Opportunités ouvertes auprès d’établissements vérifiés.</p>
+          </div>
+          <a href="<%= user ? (user.role === 'teacher' ? '/offres' : '/etablissement/offres') : '/connexion' %>" class="btn btn-secondary">
+            Voir toutes les offres
+          </a>
+        </div>
+
+        <div class="panel">
+          <% if (!featuredOffers || featuredOffers.length === 0) { %>
+            <p class="muted">Connectez-vous pour consulter le catalogue complet des offres disponibles.</p>
+          <% } else { %>
+            <div class="list-divider">
+              <% featuredOffers.forEach(function(item) { const offer = item.offer; %>
+                <div class="list-row">
+                  <div>
+                    <h3 style="font-size:17px;margin-bottom:6px"><%= offer.title %></h3>
+                    <div class="meta-line">
+                      <span><%= item.school.name %></span>
+                      <span class="meta-sep">·</span>
+                      <span><%= offer.city %></span>
+                      <% if (item.subject) { %>
+                        <span class="meta-sep">·</span>
+                        <span><%= item.subject.name %></span>
+                      <% } %>
+                      <% if (item.schoolLevel) { %>
+                        <span class="meta-sep">·</span>
+                        <span><%= item.schoolLevel.name %></span>
+                      <% } %>
+                    </div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="tabular-nums" style="font-weight:600;margin-bottom:6px">
+                      <%= offer.salaryMinFcfa ? formatFcfa(offer.salaryMinFcfa) + ' FCFA' : 'À discuter' %>
+                    </div>
+                    <a href="<%= user && user.role === 'teacher' ? '/offres/' + offer.id : '/connexion' %>">Consulter</a>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-container footer-inner">
+      <span><strong>EduVac Pro</strong> · Recrutement d’enseignants vacataires au Sénégal</span>
+      <span>Dakar, Sénégal</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<%- include('../partials/head', { pageTitle: 'Console d’administration sécurisée' }) %>
+<style>
+  .admin-shell {
+    min-height: 100vh;
+    background: var(--bg-canvas);
+  }
+  .admin-topbar {
+    background: var(--bg-sidebar);
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0 28px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .admin-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .admin-brand {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .admin-scope {
+    font-size: 13px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .admin-back-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .admin-back-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+  .admin-main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+  }
+  .admin-tab-btn {
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms var(--ease-ui), color 150ms var(--ease-ui);
+  }
+  .admin-tab-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+  .admin-tab-btn.is-active {
+    background: var(--bg-sidebar);
+    color: #ffffff;
+  }
+  .admin-section {
+    display: none;
+  }
+  .admin-section.is-active {
+    display: block;
+  }
+  .filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius-md);
+  }
+  .filter-btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-btn.is-active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  .inline-reason {
+    min-width: 170px;
+    max-width: 210px;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+  }
+  .compact-btn {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+  }
+  .db-explorer-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .db-table-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+  .db-table-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .db-table-btn:hover {
+    background: rgba(15, 23, 42, 0.05);
+  }
+  .db-table-btn.is-active {
+    background: var(--bg-sidebar);
+    color: #ffffff;
+  }
+  .db-table-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+  .db-table-panel {
+    display: none;
+    min-width: 0;
+  }
+  .db-table-panel.is-active {
+    display: block;
+  }
+  .mono-cell {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  @media (max-width: 860px) {
+    .db-explorer-grid { grid-template-columns: 1fr; }
+    .db-table-list { flex-direction: row; flex-wrap: wrap; }
+    .db-table-btn { width: auto; }
+  }
+  @media (max-width: 720px) {
+    .admin-topbar { padding: 0 16px; }
+    .admin-scope { display: none; }
+    .admin-main { padding: 20px 16px 48px; }
+  }
+</style>
+<body>
+<%
+  const pendingSchools = schools.filter((s) => s.verificationStatus === 'pending').length;
+  const verifiedSchools = schools.filter((s) => s.verificationStatus === 'verified').length;
+  const pendingTeachers = teachers.filter((t) => t.profile.verificationStatus === 'pending_review' || t.profile.verificationStatus === 'incomplete').length;
+  const publishedOffers = offers.filter((o) => o.offer.status === 'published').length;
+  const activeSessionsTotal = usersList.reduce((acc, u) => acc + u.activeSessionsCount, 0);
+
+  const statusMeta = {
+    verified: { label: 'Vérifié', cls: 'status-success' },
+    pending: { label: 'En attente', cls: 'status-warn' },
+    pending_review: { label: 'À vérifier', cls: 'status-warn' },
+    incomplete: { label: 'Incomplet', cls: 'status-neutral' },
+    rejected: { label: 'Rejeté', cls: 'status-danger' },
+    suspended: { label: 'Suspendu', cls: 'status-danger' },
+    published: { label: 'Publiée', cls: 'status-success' },
+    draft: { label: 'Brouillon', cls: 'status-neutral' },
+    paused: { label: 'En pause', cls: 'status-warn' },
+    closed: { label: 'Clôturée', cls: 'status-danger' },
+  };
+  const currentTab = typeof activeTab !== 'undefined' ? activeTab : 'schools';
+%>
+
+<div class="admin-shell">
+  <header class="admin-topbar">
+    <div class="admin-topbar-left">
+      <a href="/dashboard?space=user" class="btn admin-back-btn compact-btn">← Retour</a>
+      <span class="admin-brand">EduVac Pro · Console privée</span>
+      <span class="admin-scope"><%= user.email %></span>
+    </div>
+    <div class="admin-topbar-actions">
+      <a href="/" class="btn admin-back-btn compact-btn">Accueil</a>
+      <form method="POST" action="/deconnexion">
+        <button type="submit" class="btn admin-back-btn compact-btn">Déconnexion</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="page-head">
+      <div>
+        <h1>Administration &amp; Sécurité</h1>
+        <p class="page-subtitle">Accès restreint non indexé · Validation des dossiers, modération des offres, sessions actives et journal d’audit.</p>
+      </div>
+    </div>
+
+    <% if (flashStatus) { %>
+      <div class="alert alert-success" role="status"><%= flashStatus %></div>
+    <% } %>
+    <% if (flashErrors && flashErrors.length) { %>
+      <div class="alert alert-error" role="alert">
+        <ul><% flashErrors.forEach(function(e){ %><li><%= e %></li><% }); %></ul>
+      </div>
+    <% } %>
+
+    <section class="kpi-grid" aria-label="Indicateurs plateforme">
+      <div class="kpi-card">
+        <div class="kpi-label">Établissements</div>
+        <div class="kpi-value"><%= schools.length %></div>
+        <div class="muted" style="font-size:12px;margin-top:4px"><span class="tabular-nums"><%= pendingSchools %></span> en attente · <span class="tabular-nums"><%= verifiedSchools %></span> vérifiés</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Enseignants</div>
+        <div class="kpi-value"><%= teachers.length %></div>
+        <div class="muted" style="font-size:12px;margin-top:4px"><span class="tabular-nums"><%= pendingTeachers %></span> dossier(s) à examiner</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Offres de vacation</div>
+        <div class="kpi-value"><%= offers.length %></div>
+        <div class="muted" style="font-size:12px;margin-top:4px"><span class="tabular-nums"><%= publishedOffers %></span> publiée(s)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sessions actives</div>
+        <div class="kpi-value"><%= activeSessionsTotal %></div>
+        <div class="muted" style="font-size:12px;margin-top:4px"><span class="tabular-nums"><%= usersList.length %></span> compte(s) enregistré(s)</div>
+      </div>
+    </section>
+
+    <nav class="admin-tabs" role="tablist" aria-label="Sections d'administration">
+      <button type="button" class="admin-tab-btn <%= currentTab === 'schools' ? 'is-active' : '' %>" data-tab="schools">Établissements (<%= schools.length %>)</button>
+      <button type="button" class="admin-tab-btn <%= currentTab === 'teachers' ? 'is-active' : '' %>" data-tab="teachers">Enseignants (<%= teachers.length %>)</button>
+      <button type="button" class="admin-tab-btn <%= currentTab === 'offers' ? 'is-active' : '' %>" data-tab="offers">Offres (<%= offers.length %>)</button>
+      <button type="button" class="admin-tab-btn <%= currentTab === 'users' ? 'is-active' : '' %>" data-tab="users">Comptes &amp; sessions (<%= usersList.length %>)</button>
+      <button type="button" class="admin-tab-btn <%= currentTab === 'audit' ? 'is-active' : '' %>" data-tab="audit">Journal d’audit (<%= auditEntries.length %>)</button>
+      <button type="button" class="admin-tab-btn <%= currentTab === 'database' ? 'is-active' : '' %>" data-tab="database">Base de données (<%= dbTables.length %>)</button>
+    </nav>
+
+    <!-- SCHOOLS -->
+    <section id="tab-schools" class="admin-section <%= currentTab === 'schools' ? 'is-active' : '' %> panel">
+      <div class="filter-bar">
+        <div class="filter-pills" data-filter-target="schools-table">
+          <button type="button" class="filter-btn is-active" data-status="all">Tous</button>
+          <button type="button" class="filter-btn" data-status="pending">En attente</button>
+          <button type="button" class="filter-btn" data-status="verified">Vérifiés</button>
+          <button type="button" class="filter-btn" data-status="rejected,suspended">Refusés / Suspendus</button>
+        </div>
+        <input type="search" class="inline-reason" style="max-width:260px" placeholder="Rechercher un établissement..." data-search-target="schools-table">
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="schools-table">
+          <thead>
+            <tr>
+              <th>Établissement</th>
+              <th>Ville &amp; Contact</th>
+              <th>Statut</th>
+              <th style="text-align:right">Validation &amp; modération</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% schools.forEach(function(school) { const st = statusMeta[school.verificationStatus] || { label: school.verificationStatus, cls: 'status-neutral' }; %>
+              <tr data-status="<%= school.verificationStatus %>" data-search="<%= (school.name + ' ' + school.city + ' ' + school.email).toLowerCase() %>">
+                <td>
+                  <strong><%= school.name %></strong>
+                  <% if (school.address) { %><div class="muted" style="font-size:12px"><%= school.address %></div><% } %>
+                </td>
+                <td>
+                  <div><%= school.city %></div>
+                  <div class="muted" style="font-size:12px"><%= school.email %><%= school.phone ? ' · ' + school.phone : '' %></div>
+                </td>
+                <td><span class="status-label <%= st.cls %>"><%= st.label %></span></td>
+                <td style="text-align:right">
+                  <form method="POST" action="<%= adminPortalPath %>/ecoles/<%= school.id %>/verification" style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
+                    <input type="hidden" name="_method" value="PATCH">
+                    <input type="text" name="reason" class="inline-reason" placeholder="Motif (facultatif)">
+                    <button type="submit" name="verification_status" value="verified" class="btn btn-primary compact-btn">Valider</button>
+                    <button type="submit" name="verification_status" value="rejected" class="btn btn-secondary compact-btn">Rejeter</button>
+                    <button type="submit" name="verification_status" value="suspended" class="btn btn-danger compact-btn">Suspendre</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TEACHERS -->
+    <section id="tab-teachers" class="admin-section panel">
+      <div class="filter-bar">
+        <div class="filter-pills" data-filter-target="teachers-table">
+          <button type="button" class="filter-btn is-active" data-status="all">Tous</button>
+          <button type="button" class="filter-btn" data-status="pending_review,incomplete">À vérifier</button>
+          <button type="button" class="filter-btn" data-status="verified">Vérifiés</button>
+          <button type="button" class="filter-btn" data-status="rejected,suspended">Refusés / Suspendus</button>
+        </div>
+        <input type="search" class="inline-reason" style="max-width:260px" placeholder="Rechercher un enseignant..." data-search-target="teachers-table">
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="teachers-table">
+          <thead>
+            <tr>
+              <th>Enseignant</th>
+              <th>Matières &amp; Ville</th>
+              <th>Justificatifs</th>
+              <th>Statut</th>
+              <th style="text-align:right">Validation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% teachers.forEach(function(item) { const st = statusMeta[item.profile.verificationStatus] || { label: item.profile.verificationStatus, cls: 'status-neutral' }; %>
+              <tr data-status="<%= item.profile.verificationStatus %>" data-search="<%= (item.profile.firstName + ' ' + item.profile.lastName + ' ' + item.profile.city + ' ' + (item.user ? item.user.email : '')).toLowerCase() %>">
+                <td>
+                  <strong><%= item.profile.firstName %> <%= item.profile.lastName %></strong>
+                  <div class="muted" style="font-size:12px"><%= item.user ? item.user.email : '' %> · <span class="tabular-nums"><%= item.profile.profileCompletion %>%</span></div>
+                </td>
+                <td>
+                  <div><%= item.profile.city %> · <span class="tabular-nums"><%= item.profile.yearsExperience %> an(s)</span></div>
+                  <div class="muted" style="font-size:12px"><%= item.subjects.map(s => s.name).join(', ') || 'Matières à préciser' %></div>
+                </td>
+                <td>
+                  <% if (item.documents.length === 0) { %>
+                    <span class="muted" style="font-size:12px">Aucun fichier</span>
+                  <% } else { %>
+                    <div style="display:flex;flex-direction:column;gap:4px">
+                      <% item.documents.forEach(function(doc) { %>
+                        <a href="/documents/<%= doc.id %>/download" style="font-size:12px"><%= doc.type.toUpperCase() %> · <%= doc.originalName %></a>
+                      <% }); %>
+                    </div>
+                  <% } %>
+                </td>
+                <td><span class="status-label <%= st.cls %>"><%= st.label %></span></td>
+                <td style="text-align:right">
+                  <form method="POST" action="<%= adminPortalPath %>/enseignants/<%= item.profile.id %>/verification" style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
+                    <input type="hidden" name="_method" value="PATCH">
+                    <input type="text" name="reason" class="inline-reason" placeholder="Motif (facultatif)">
+                    <button type="submit" name="verification_status" value="verified" class="btn btn-primary compact-btn">Valider</button>
+                    <button type="submit" name="verification_status" value="rejected" class="btn btn-secondary compact-btn">Rejeter</button>
+                    <button type="submit" name="verification_status" value="suspended" class="btn btn-danger compact-btn">Suspendre</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- OFFERS -->
+    <section id="tab-offers" class="admin-section panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Modération des offres de vacation</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px">Suspendez ou clôturez une offre non conforme.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Intitulé &amp; Établissement</th>
+              <th>Matière / Niveau</th>
+              <th>Statut</th>
+              <th style="text-align:right">Modération</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% offers.forEach(function(item) { const o = item.offer; const st = statusMeta[o.status] || { label: o.status, cls: 'status-neutral' }; %>
+              <tr>
+                <td>
+                  <strong><%= o.title %></strong>
+                  <div class="muted" style="font-size:12px"><%= item.school.name %> · <%= o.city %></div>
+                </td>
+                <td class="muted">
+                  <%= item.subject ? item.subject.name : '—' %> · <%= item.schoolLevel ? item.schoolLevel.name : '—' %>
+                </td>
+                <td><span class="status-label <%= st.cls %>"><%= st.label %></span></td>
+                <td style="text-align:right">
+                  <form method="POST" action="<%= adminPortalPath %>/offres/<%= o.id %>/statut" style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                    <input type="hidden" name="_method" value="PATCH">
+                    <button type="submit" name="status" value="published" class="btn btn-primary compact-btn">Publier</button>
+                    <button type="submit" name="status" value="paused" class="btn btn-secondary compact-btn">Pause</button>
+                    <button type="submit" name="status" value="closed" class="btn btn-danger compact-btn">Clôturer</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- USERS & SESSIONS -->
+    <section id="tab-users" class="admin-section panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Comptes &amp; révocation des sessions</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px">Déconnectez immédiatement tout compte compromis ou inactif.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Rôle</th>
+              <th>Sessions actives</th>
+              <th>Création</th>
+              <th style="text-align:right">Sécurité</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% usersList.forEach(function(u) { %>
+              <tr>
+                <td>
+                  <strong><%= u.name %></strong>
+                  <div class="muted" style="font-size:12px"><%= u.email %></div>
+                </td>
+                <td><span class="status-label status-neutral"><%= u.role %></span></td>
+                <td class="tabular-nums"><strong><%= u.activeSessionsCount %></strong></td>
+                <td class="tabular-nums muted"><%= formatDateTime(u.createdAt) %></td>
+                <td style="text-align:right">
+                  <% if (u.id !== user.id) { %>
+                    <form method="POST" action="<%= adminPortalPath %>/utilisateurs/<%= u.id %>/revoquer-sessions">
+                      <button type="submit" class="btn btn-danger compact-btn" <%= u.activeSessionsCount === 0 ? 'disabled' : '' %>>Révoquer sessions</button>
+                    </form>
+                  <% } else { %>
+                    <span class="muted" style="font-size:12px">Session actuelle</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUDIT LOGS -->
+    <section id="tab-audit" class="admin-section panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Journal d’audit sécurisé</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px">Traçabilité complète des validations, modérations et révocations.</p>
+        </div>
+      </div>
+      <% if (!auditEntries || auditEntries.length === 0) { %>
+        <p class="muted">Aucune action enregistrée pour le moment.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Opérateur</th>
+                <th>Action</th>
+                <th>Ressource</th>
+                <th>Motif</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% auditEntries.forEach(function(entry) { %>
+                <tr>
+                  <td class="tabular-nums muted"><%= formatDateTime(entry.log.createdAt) %></td>
+                  <td><%= entry.actor ? entry.actor.email : ('#' + entry.log.actorId) %></td>
+                  <td><strong><%= entry.log.action %></strong></td>
+                  <td class="tabular-nums muted"><%= entry.log.subjectType %> #<%= entry.log.subjectId %></td>
+                  <td class="muted"><%= entry.log.reason || '—' %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- DATABASE EXPLORER -->
+    <section id="tab-database" class="admin-section <%= currentTab === 'database' ? 'is-active' : '' %> panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Explorateur PostgreSQL (Cloud SQL · lecture seule)</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px">Aperçu des 16 tables applicatives (50 dernières lignes par table ; empreintes, fichiers binaires et jetons complets masqués).</p>
+        </div>
+        <input type="search" id="db-search-input" class="inline-reason" style="max-width:260px" placeholder="Filtrer les lignes...">
+      </div>
+
+      <div class="db-explorer-grid">
+        <aside class="db-table-list" aria-label="Tables PostgreSQL">
+          <% dbTables.forEach(function(tbl, idx) { %>
+            <button type="button" class="db-table-btn <%= idx === 0 ? 'is-active' : '' %>" data-db-table="<%= tbl.tableName %>">
+              <span><%= tbl.tableName %></span>
+              <span class="db-table-count"><%= tbl.totalCount %></span>
+            </button>
+          <% }); %>
+        </aside>
+
+        <div>
+          <% dbTables.forEach(function(tbl, idx) { %>
+            <div id="db-panel-<%= tbl.tableName %>" class="db-table-panel <%= idx === 0 ? 'is-active' : '' %>">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap">
+                <div>
+                  <strong><%= tbl.label %></strong>
+                  <span class="muted" style="font-size:12px;margin-left:8px;font-family:var(--font-mono)"><%= tbl.tableName %></span>
+                </div>
+                <span class="muted tabular-nums" style="font-size:13px"><%= tbl.totalCount %> enregistrement(s)</span>
+              </div>
+              <% if (tbl.rows.length === 0) { %>
+                <p class="muted">Table vide pour le moment.</p>
+              <% } else { %>
+                <div class="table-wrap">
+                  <table class="data-table db-data-table">
+                    <thead>
+                      <tr>
+                        <% tbl.columns.forEach(function(col) { %>
+                          <th class="mono-cell"><%= col %></th>
+                        <% }); %>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% tbl.rows.forEach(function(row) { %>
+                        <tr data-search="<%= row.join(' ').toLowerCase() %>">
+                          <% row.forEach(function(cell) { %>
+                            <td class="mono-cell"><%= cell %></td>
+                          <% }); %>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } %>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.admin-tab-btn').forEach(function (b) { b.classList.remove('is-active'); });
+    document.querySelectorAll('.admin-section').forEach(function (sec) { sec.classList.remove('is-active'); });
+    btn.classList.add('is-active');
+    var panel = document.getElementById('tab-' + target);
+    if (panel) panel.classList.add('is-active');
+  });
+});
+
+function applyTableFilters(tableId) {
+  var table = document.getElementById(tableId);
+  if (!table) return;
+  var activeBtn = document.querySelector('[data-filter-target="' + tableId + '"] .filter-btn.is-active');
+  var statusFilter = activeBtn ? activeBtn.getAttribute('data-status') : 'all';
+  var searchInput = document.querySelector('[data-search-target="' + tableId + '"]');
+  var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+  table.querySelectorAll('tbody tr').forEach(function (row) {
+    var rowStatus = row.getAttribute('data-status') || '';
+    var rowSearch = row.getAttribute('data-search') || '';
+    var statusMatch = statusFilter === 'all' || statusFilter.split(',').includes(rowStatus);
+    var textMatch = !query || rowSearch.indexOf(query) !== -1;
+    row.style.display = statusMatch && textMatch ? '' : 'none';
+  });
+}
+
+document.querySelectorAll('.filter-pills').forEach(function (group) {
+  var tableId = group.getAttribute('data-filter-target');
+  group.querySelectorAll('.filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      group.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      applyTableFilters(tableId);
+    });
+  });
+});
+
+document.querySelectorAll('[data-search-target]').forEach(function (input) {
+  input.addEventListener('input', function () {
+    applyTableFilters(input.getAttribute('data-search-target'));
+  });
+});
+
+document.querySelectorAll('.db-table-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var tableName = btn.getAttribute('data-db-table');
+    document.querySelectorAll('.db-table-btn').forEach(function (b) { b.classList.remove('is-active'); });
+    document.querySelectorAll('.db-table-panel').forEach(function (p) { p.classList.remove('is-active'); });
+    btn.classList.add('is-active');
+    var targetPanel = document.getElementById('db-panel-' + tableName);
+    if (targetPanel) targetPanel.classList.add('is-active');
+  });
+});
+
+var dbSearchInput = document.getElementById('db-search-input');
+if (dbSearchInput) {
+  dbSearchInput.addEventListener('input', function () {
+    var q = dbSearchInput.value.trim().toLowerCase();
+    document.querySelectorAll('.db-data-table tbody tr').forEach(function (row) {
+      var text = row.getAttribute('data-search') || '';
+      row.style.display = !q || text.indexOf(q) !== -1 ? '' : 'none';
+    });
+  });
+}
+
+window.addEventListener('pageshow', function (event) {
+  if (event.persisted) {
+    fetch('/api/session-check', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d || !d.authenticated) window.location.replace('/connexion'); })
+      .catch(function () { window.location.replace('/connexion'); });
+  }
+});
+
+document.querySelectorAll('form[action="/deconnexion"]').forEach(function (form) {
+  form.addEventListener('submit', function () {
+    try {
+      sessionStorage.clear();
+      for (var i = localStorage.length - 1; i >= 0; i -= 1) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('firebase:') === 0) localStorage.removeItem(k);
+      }
+      if (window.indexedDB && typeof window.indexedDB.deleteDatabase === 'function') {
+        window.indexedDB.deleteDatabase('firebaseLocalStorageDb');
+      }
+    } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

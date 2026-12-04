@@ -1,0 +1,120 @@
+<%- include('./head', { pageTitle }) %>
+<body>
+<%
+  const navPath = typeof currentPath !== 'undefined' ? currentPath : '';
+  const isTeacherRole = user && user.role === 'teacher';
+  const isSchoolRole = user && (user.role === 'school_manager' || user.role === 'school_recruiter');
+  const isAdminRole = user && user.role === 'platform_admin';
+  const roleLabel = isAdminRole ? 'Administration' : (isSchoolRole ? 'Établissement' : 'Enseignant');
+  let backFallbackUrl = '/dashboard';
+  if (/^\/offres\/\d+/.test(navPath)) backFallbackUrl = '/offres';
+  else if (/^\/etablissement\/offres\/.+/.test(navPath)) backFallbackUrl = '/etablissement/offres';
+  else if (/^\/messages\/\d+/.test(navPath)) backFallbackUrl = '/messages';
+%>
+<div class="app-shell">
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+  <aside id="appSidebar" class="sidebar" aria-label="Navigation principale">
+    <div>
+      <a href="/dashboard" class="sidebar-brand">EduVac Pro</a>
+      <nav class="sidebar-nav">
+        <a href="<%= (typeof isAuthorizedAdmin !== 'undefined' && isAuthorizedAdmin) ? '/dashboard?space=user' : '/dashboard' %>" class="sidebar-link <%= navPath === '/dashboard' ? 'is-active' : '' %>">
+          <span>Tableau de bord</span>
+        </a>
+
+        <% if (typeof isAuthorizedAdmin !== 'undefined' && isAuthorizedAdmin && adminPortalPath) { %>
+          <a href="<%= adminPortalPath %>" class="sidebar-link">
+            <span>Console admin</span>
+          </a>
+        <% } %>
+
+        <% if (isTeacherRole) { %>
+          <a href="/mon-profil" class="sidebar-link <%= navPath.startsWith('/mon-profil') ? 'is-active' : '' %>">
+            <span>Mon profil</span>
+          </a>
+          <a href="/offres" class="sidebar-link <%= navPath.startsWith('/offres') ? 'is-active' : '' %>">
+            <span>Offres de vacation</span>
+          </a>
+          <a href="/mes-candidatures" class="sidebar-link <%= navPath.startsWith('/mes-candidatures') ? 'is-active' : '' %>">
+            <span>Mes candidatures</span>
+          </a>
+        <% } %>
+
+        <% if (isSchoolRole || isAdminRole) { %>
+          <a href="/etablissement/offres" class="sidebar-link <%= navPath.startsWith('/etablissement/offres') ? 'is-active' : '' %>">
+            <span>Offres &amp; matching</span>
+          </a>
+          <a href="/etablissement/enseignants" class="sidebar-link <%= navPath.startsWith('/etablissement/enseignants') ? 'is-active' : '' %>">
+            <span>Annuaire enseignants</span>
+          </a>
+          <a href="/etablissement/candidatures" class="sidebar-link <%= navPath.startsWith('/etablissement/candidatures') ? 'is-active' : '' %>">
+            <span>Candidatures reçues</span>
+          </a>
+        <% } %>
+
+        <a href="/messages" class="sidebar-link <%= navPath.startsWith('/messages') ? 'is-active' : '' %>">
+          <span>Messagerie</span>
+        </a>
+        <a href="/notifications" class="sidebar-link <%= navPath.startsWith('/notifications') ? 'is-active' : '' %>">
+          <span>Notifications</span>
+          <% if (unreadNotificationsCount > 0) { %>
+            <span class="sidebar-count"><%= unreadNotificationsCount %></span>
+          <% } %>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <% if (user) { %>
+        <div class="sidebar-user">
+          <div class="sidebar-user-name"><%= user.name %></div>
+          <div class="sidebar-user-meta"><%= roleLabel %> · <%= user.email %></div>
+        </div>
+      <% } %>
+      <form method="POST" action="/deconnexion">
+        <button type="submit" class="btn sidebar-logout">Se déconnecter</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-nav-btn" onclick="toggleMobileSidebar(true)" aria-label="Ouvrir le menu">
+          Menu
+        </button>
+        <% if (navPath && navPath !== '/dashboard') { %>
+          <button
+            type="button"
+            class="btn btn-secondary back-nav-btn"
+            onclick="goBackWithFallback('<%= backFallbackUrl %>')"
+            aria-label="Revenir à la page précédente"
+          >
+            ← Retour
+          </button>
+        <% } %>
+        <div class="breadcrumb">
+          EduVac Pro <span aria-hidden="true">/</span> <strong><%= pageTitle || 'Espace' %></strong>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <% if (typeof isAuthorizedAdmin !== 'undefined' && isAuthorizedAdmin && adminPortalPath) { %>
+          <a href="<%= adminPortalPath %>" class="btn btn-secondary">Console admin</a>
+        <% } %>
+        <% if (isSchoolRole || isAdminRole) { %>
+          <a href="/etablissement/offres/creer" class="btn btn-primary">Publier un besoin</a>
+        <% } else if (isTeacherRole) { %>
+          <a href="/offres" class="btn btn-primary">Explorer les offres</a>
+        <% } %>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <% if (flashStatus) { %>
+        <div class="alert alert-success" role="status"><%= flashStatus %></div>
+      <% } %>
+      <% if (flashErrors && flashErrors.length) { %>
+        <div class="alert alert-error" role="alert">
+          <strong>Vérifiez les informations :</strong>
+          <ul><% flashErrors.forEach(function(e){ %><li><%= e %></li><% }); %></ul>
+        </div>
+      <% } %>

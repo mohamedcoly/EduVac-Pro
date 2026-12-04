@@ -1,0 +1,109 @@
+<%- include('../partials/shell-start', { pageTitle: 'Tableau de bord établissement' }) %>
+<%
+  const statusLabels = {
+    verified: 'Établissement vérifié',
+    pending: 'En attente de validation',
+    rejected: 'Validation refusée',
+    suspended: 'Compte suspendu',
+  };
+  const statusClasses = {
+    verified: 'status-success',
+    pending: 'status-warn',
+    rejected: 'status-danger',
+    suspended: 'status-danger',
+  };
+  const sStatus = school ? school.verificationStatus : 'pending';
+  const allOffers = typeof offers !== 'undefined' ? offers : [];
+  const allApps = typeof applications !== 'undefined' ? applications : [];
+  const publishedCount = allOffers.filter((o) => o.offer.status === 'published').length;
+%>
+
+<div class="page-head">
+  <div>
+    <h1><%= school ? school.name : 'Votre établissement' %></h1>
+    <p class="page-subtitle">Gérez vos offres de vacation, les profils recommandés et vos entretiens.</p>
+  </div>
+  <% if (school && school.verificationStatus === 'verified') { %>
+    <a href="/etablissement/offres/creer" class="btn btn-primary">Publier un besoin</a>
+  <% } %>
+</div>
+
+<% if (!school || school.verificationStatus !== 'verified') { %>
+  <div class="alert alert-warn" role="status">
+    <strong>Vérification en cours :</strong> votre établissement doit être validé par l’administration EduVac Pro avant de pouvoir publier des offres de vacation. Vous pouvez déjà consulter l’annuaire des enseignants disponibles.
+  </div>
+<% } %>
+
+<section class="kpi-grid" aria-label="Indicateurs de recrutement">
+  <div class="kpi-card">
+    <div class="kpi-label">Offres créées</div>
+    <div class="kpi-value"><%= allOffers.length %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Offres publiées</div>
+    <div class="kpi-value"><%= publishedCount %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Candidatures reçues</div>
+    <div class="kpi-value"><%= allApps.length %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Notifications non lues</div>
+    <div class="kpi-value"><%= unreadNotificationsCount %></div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Informations de l’établissement</h2>
+        <div class="meta-line" style="margin-top:6px">
+          <span><%= school ? school.city : 'Dakar' %></span>
+          <span class="meta-sep">·</span>
+          <span><%= school ? school.email : user.email %></span>
+        </div>
+      </div>
+      <span class="status-label <%= statusClasses[sStatus] || 'status-neutral' %>">
+        <%= statusLabels[sStatus] || sStatus %>
+      </span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/etablissement/offres" class="btn btn-secondary">Gérer mes offres</a>
+      <a href="/etablissement/enseignants" class="btn btn-secondary">Annuaire enseignants</a>
+      <a href="/etablissement/candidatures" class="btn btn-secondary">Candidatures reçues</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Candidatures récentes</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Suivez les profils ayant postulé à vos besoins.</p>
+      </div>
+      <a href="/etablissement/candidatures" class="btn btn-ghost">Tout voir</a>
+    </div>
+
+    <% if (allApps.length === 0) { %>
+      <p class="muted">Aucune candidature reçue pour le moment.</p>
+    <% } else { %>
+      <div class="list-divider">
+        <% allApps.slice(0, 4).forEach(function(item) { %>
+          <div class="list-row">
+            <div>
+              <strong style="display:block;font-size:15px"><%= item.teacherProfile.firstName %> <%= item.teacherProfile.lastName %></strong>
+              <div class="meta-line" style="margin-top:4px">
+                <span><%= item.offer.title %></span>
+                <span class="meta-sep">·</span>
+                <span><%= item.application.status %></span>
+              </div>
+            </div>
+            <a href="/etablissement/candidatures" class="btn btn-secondary">Examiner</a>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/shell-end') %>

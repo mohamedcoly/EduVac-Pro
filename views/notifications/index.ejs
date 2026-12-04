@@ -1,0 +1,56 @@
+<%- include('../partials/shell-start', { pageTitle: 'Notifications' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Notifications</h1>
+    <p class="page-subtitle">Suivez les nouvelles candidatures, entretiens et propositions de mission.</p>
+  </div>
+  <% if (notifications.some(n => n.readAt === null)) { %>
+    <form method="POST" action="/notifications/read-all">
+      <input type="hidden" name="_method" value="PATCH">
+      <button type="submit" class="btn btn-secondary">Tout marquer comme lu</button>
+    </form>
+  <% } %>
+</div>
+
+<% if (notifications.length === 0) { %>
+  <div class="panel">
+    <strong>Vous êtes à jour.</strong>
+    <p class="muted" style="margin:6px 0 0">Vos notifications apparaîtront ici lorsqu’une activité vous concernera.</p>
+  </div>
+<% } else { %>
+  <div class="panel" style="padding:0;overflow:hidden">
+    <div class="list-divider" style="gap:0">
+      <% notifications.forEach(function(notification, idx) { %>
+        <article
+          class="list-row"
+          style="padding:18px 24px;margin-top:0;<%= idx > 0 ? 'border-top:1px solid var(--border-hairline);' : '' %><%= notification.readAt ? '' : 'background:var(--accent-soft);' %>"
+        >
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+              <strong style="font-size:16px"><%= notification.title || 'Notification EduVac Pro' %></strong>
+              <% if (!notification.readAt) { %>
+                <span class="status-label status-success">Non lue</span>
+              <% } %>
+            </div>
+            <p style="margin:0 0 6px;color:var(--text-secondary)"><%= notification.message %></p>
+            <div class="meta-line">
+              <span class="tabular-nums"><%= formatDateTime(notification.createdAt) %></span>
+            </div>
+          </div>
+
+          <% if (!notification.readAt) { %>
+            <form method="POST" action="/notifications/<%= notification.id %>/read">
+              <input type="hidden" name="_method" value="PATCH">
+              <button type="submit" class="btn btn-primary">Consulter</button>
+            </form>
+          <% } else { %>
+            <a href="<%= notification.url || '/dashboard' %>" class="btn btn-secondary">Ouvrir</a>
+          <% } %>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../partials/shell-end') %>

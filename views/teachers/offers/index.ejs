@@ -1,0 +1,75 @@
+<%- include('../../partials/shell-start', { pageTitle: 'Offres disponibles' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Offres de vacation disponibles</h1>
+    <p class="page-subtitle">Consultez les opportunités publiées par les établissements vérifiés.</p>
+  </div>
+</div>
+
+<form class="panel" method="GET">
+  <div class="grid-auto">
+    <div class="field" style="margin-bottom:0">
+      <label for="filter-city">Ville / quartier</label>
+      <input id="filter-city" name="city" value="<%= filters.city %>" placeholder="Ex. Dakar, Plateau">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="filter-subject">Matière</label>
+      <select id="filter-subject" name="subject_id">
+        <option value="">Toutes les matières</option>
+        <% subjects.forEach(function(subject){ %>
+          <option value="<%= subject.id %>" <%= filters.subject_id === String(subject.id) ? 'selected' : '' %>><%= subject.name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="filter-level">Niveau</label>
+      <select id="filter-level" name="school_level_id">
+        <option value="">Tous les niveaux</option>
+        <% schoolLevels.forEach(function(level){ %>
+          <option value="<%= level.id %>" <%= filters.school_level_id === String(level.id) ? 'selected' : '' %>><%= level.name %></option>
+        <% }); %>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:10px">
+    <button type="submit" class="btn btn-primary">Filtrer</button>
+    <a href="/offres" class="btn btn-ghost">Réinitialiser</a>
+  </div>
+</form>
+
+<% if (offers.length === 0) { %>
+  <div class="panel">
+    <strong>Aucune offre disponible avec ces critères.</strong>
+    <p class="muted" style="margin:6px 0 0">Élargissez vos filtres pour découvrir d’autres opportunités.</p>
+  </div>
+<% } else { %>
+  <div class="panel">
+    <div class="list-divider">
+      <% offers.forEach(function(item){ const offer = item.offer; %>
+        <article class="list-row">
+          <div>
+            <h2 style="font-size:18px;margin-bottom:6px"><%= offer.title %></h2>
+            <div class="meta-line">
+              <span><%= item.school.name %></span>
+              <span class="meta-sep">·</span>
+              <span><%= offer.city %></span>
+              <% if (item.subject) { %><span class="meta-sep">·</span><span><%= item.subject.name %></span><% } %>
+              <% if (item.schoolLevel) { %><span class="meta-sep">·</span><span><%= item.schoolLevel.name %></span><% } %>
+            </div>
+            <div class="meta-line" style="margin-top:6px">
+              <span class="tabular-nums"><%= offer.weeklyHours ? offer.weeklyHours + ' h/semaine' : 'Volume à convenir' %></span>
+              <span class="meta-sep">·</span>
+              <span class="tabular-nums"><strong><%= offer.salaryMinFcfa ? formatFcfa(offer.salaryMinFcfa) + ' FCFA' : 'Rémunération à discuter' %></strong></span>
+              <span class="meta-sep">·</span>
+              <span class="tabular-nums">Date limite : <%= formatDate(offer.applicationDeadline) %></span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="/offres/<%= offer.id %>">Voir l’offre</a>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../../partials/shell-end') %>

@@ -1,0 +1,52 @@
+<div>
+  <% const formatLabels = { in_person: 'Présentiel', online: 'En ligne', phone: 'Téléphonique' }; %>
+  <div class="list-row">
+    <div>
+      <strong class="tabular-nums" style="font-size:15px">Entretien du <%= formatDateTime(interview.scheduledAt) %></strong>
+      <div class="meta-line" style="margin-top:4px">
+        <span>Format : <%= formatLabels[interview.format] || interview.format %></span>
+        <% if (interview.locationOrLink) { %>
+          <span class="meta-sep">·</span>
+          <span><%= interview.locationOrLink %></span>
+        <% } %>
+        <span class="meta-sep">·</span>
+        <span>État : <%= interview.status %></span>
+        <span class="meta-sep">·</span>
+        <span>Réponse : <strong><%= interview.teacherResponse %></strong></span>
+      </div>
+      <% if (interview.teacherResponseNote) { %>
+        <p class="muted" style="margin:6px 0 0;font-size:14px">Note de l’enseignant : <%= interview.teacherResponseNote %></p>
+      <% } %>
+    </div>
+
+    <% if (!isTeacher && interview.status === 'scheduled') { %>
+      <form method="POST" action="/etablissement/entretiens/<%= interview.id %>/annuler">
+        <input type="hidden" name="_method" value="PATCH">
+        <button type="submit" class="btn btn-danger">Annuler l’entretien</button>
+      </form>
+    <% } %>
+  </div>
+
+  <% if (isTeacher && interview.status === 'scheduled' && interview.teacherResponse === 'pending') { %>
+    <form method="POST" action="/mes-entretiens/<%= interview.id %>/repondre" style="margin-top:12px">
+      <input type="hidden" name="_method" value="PATCH">
+      <div class="grid-2" style="gap:12px">
+        <div class="field" style="margin-bottom:0">
+          <label for="response-<%= interview.id %>">Votre réponse</label>
+          <select id="response-<%= interview.id %>" name="teacher_response" required>
+            <option value="accepted">Confirmer ma présence</option>
+            <option value="reschedule_requested">Demander un autre créneau</option>
+            <option value="declined">Décliner</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Commentaire ou disponibilités</label>
+          <input name="teacher_response_note" placeholder="Obligatoire pour un report" maxlength="2000">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <button type="submit" class="btn btn-primary">Envoyer ma réponse</button>
+      </div>
+    </form>
+  <% } %>
+</div>

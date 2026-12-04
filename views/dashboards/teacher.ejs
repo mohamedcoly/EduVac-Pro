@@ -1,0 +1,122 @@
+<%- include('../partials/shell-start', { pageTitle: 'Tableau de bord enseignant' }) %>
+<%
+  const statusLabels = {
+    verified: 'Vérifié',
+    pending_review: 'En cours de vérification',
+    incomplete: 'À compléter',
+    rejected: 'Refusé',
+    suspended: 'Suspendu',
+  };
+  const statusClasses = {
+    verified: 'status-success',
+    pending_review: 'status-warn',
+    incomplete: 'status-neutral',
+    rejected: 'status-danger',
+    suspended: 'status-danger',
+  };
+  const vStatus = profile ? profile.verificationStatus : 'incomplete';
+%>
+
+<div class="page-head">
+  <div>
+    <h1>Bonjour <%= profile ? profile.firstName : user.name %></h1>
+    <p class="page-subtitle">Pilotez votre profil de vacataire, vos candidatures et vos propositions de mission.</p>
+  </div>
+  <a href="/mon-profil" class="btn btn-secondary">Modifier mon profil</a>
+</div>
+
+<section class="kpi-grid" aria-label="Indicateurs de votre espace">
+  <div class="kpi-card">
+    <div class="kpi-label">Complétude du profil</div>
+    <div class="kpi-value"><%= profile ? profile.profileCompletion : 0 %>%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Offres disponibles</div>
+    <div class="kpi-value"><%= typeof publishedOffersCount !== 'undefined' ? publishedOffersCount : 0 %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Mes candidatures</div>
+    <div class="kpi-value"><%= typeof applications !== 'undefined' ? applications.length : 0 %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Notifications non lues</div>
+    <div class="kpi-value"><%= unreadNotificationsCount %></div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">État de votre dossier</h2>
+        <div class="meta-line" style="margin-top:6px">
+          <span><%= profile ? profile.city : 'Dakar' %></span>
+          <span class="meta-sep">·</span>
+          <span><%= profile && profile.isAvailable ? 'Disponible pour vacations' : 'Indisponible' %></span>
+        </div>
+      </div>
+      <span class="status-label <%= statusClasses[vStatus] || 'status-neutral' %>">
+        <%= statusLabels[vStatus] || vStatus %>
+      </span>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div class="meta-line" style="justify-content:space-between;margin-bottom:6px">
+        <span>Progression du profil</span>
+        <strong class="tabular-nums"><%= profile ? profile.profileCompletion : 0 %>%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:<%= profile ? profile.profileCompletion : 0 %>%"></div>
+      </div>
+    </div>
+
+    <p class="muted" style="margin:0 0 18px;font-size:14px">
+      <% if (typeof profileSubjects !== 'undefined' && profileSubjects.length) { %>
+        Matières déclarées : <strong><%= profileSubjects.join(', ') %></strong>.
+      <% } else { %>
+        Renseignez vos matières, niveaux d’enseignement, créneaux et déposez votre CV pour postuler.
+      <% } %>
+    </p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/mon-profil" class="btn btn-primary">Compléter mon profil</a>
+      <a href="/mes-candidatures" class="btn btn-secondary">Suivre mes candidatures</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Dernières offres publiées</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Opportunités ouvertes auprès d’établissements vérifiés.</p>
+      </div>
+      <a href="/offres" class="btn btn-ghost">Tout voir</a>
+    </div>
+
+    <% if (typeof recentOffers === 'undefined' || recentOffers.length === 0) { %>
+      <p class="muted">Aucune offre publiée pour le moment.</p>
+    <% } else { %>
+      <div class="list-divider">
+        <% recentOffers.forEach(function(item) { const offer = item.offer; %>
+          <div class="list-row">
+            <div>
+              <strong style="display:block;font-size:15px"><%= offer.title %></strong>
+              <div class="meta-line" style="margin-top:4px">
+                <span><%= item.school.name %></span>
+                <span class="meta-sep">·</span>
+                <span><%= offer.city %></span>
+                <% if (item.subject) { %>
+                  <span class="meta-sep">·</span>
+                  <span><%= item.subject.name %></span>
+                <% } %>
+              </div>
+            </div>
+            <a href="/offres/<%= offer.id %>" class="btn btn-secondary">Voir</a>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/shell-end') %>

@@ -1,0 +1,67 @@
+<%- include('../../partials/shell-start', { pageTitle: 'Mes offres de vacation' }) %>
+<%
+  const offerStatusLabels = {
+    draft: { label: 'Brouillon', cls: 'status-neutral' },
+    paused: { label: 'En pause', cls: 'status-warn' },
+    published: { label: 'Publiée', cls: 'status-success' },
+    closed: { label: 'Clôturée', cls: 'status-danger' },
+  };
+%>
+
+<div class="page-head">
+  <div>
+    <h1>Mes offres de vacation</h1>
+    <p class="page-subtitle">Gérez les besoins de recrutement de votre établissement et lancez le matching enseignants.</p>
+  </div>
+  <a class="btn btn-primary" href="/etablissement/offres/creer">Créer une offre</a>
+</div>
+
+<% if (offers.length === 0) { %>
+  <div class="panel">
+    <strong>Aucune offre pour le moment.</strong>
+    <p class="muted" style="margin:6px 0 16px">Créez votre première offre de vacation pour identifier les professeurs compatibles.</p>
+    <a class="btn btn-primary" href="/etablissement/offres/creer">Créer une offre</a>
+  </div>
+<% } else { %>
+  <div class="panel">
+    <div class="list-divider">
+      <% offers.forEach(function(item){ const offer = item.offer; const st = offerStatusLabels[offer.status] || { label: offer.status, cls: 'status-neutral' }; %>
+        <article class="list-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+              <h2 style="font-size:18px"><%= offer.title %></h2>
+              <span class="status-label <%= st.cls %>"><%= st.label %></span>
+            </div>
+            <div class="meta-line">
+              <span><%= item.school.name %></span>
+              <span class="meta-sep">·</span>
+              <span><%= offer.city %></span>
+              <% if (item.subject) { %><span class="meta-sep">·</span><span><%= item.subject.name %></span><% } %>
+              <% if (item.schoolLevel) { %><span class="meta-sep">·</span><span><%= item.schoolLevel.name %></span><% } %>
+              <span class="meta-sep">·</span>
+              <span class="tabular-nums"><%= item.applicationsCount %> candidature(s)</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <a class="btn btn-secondary" href="/etablissement/offres/<%= offer.id %>/modifier">Modifier</a>
+            <a class="btn btn-secondary" href="/etablissement/offres/<%= offer.id %>/matching">Matching enseignants</a>
+            <% if (offer.status === 'draft' || offer.status === 'paused') { %>
+              <form method="POST" action="/etablissement/offres/<%= offer.id %>/publier">
+                <input type="hidden" name="_method" value="PATCH">
+                <button type="submit" class="btn btn-primary">Publier</button>
+              </form>
+            <% } else if (offer.status === 'published') { %>
+              <form method="POST" action="/etablissement/offres/<%= offer.id %>/cloturer">
+                <input type="hidden" name="_method" value="PATCH">
+                <button type="submit" class="btn btn-danger">Clôturer</button>
+              </form>
+            <% } %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../../partials/shell-end') %>

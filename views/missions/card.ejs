@@ -1,0 +1,53 @@
+<div>
+  <% const freqLabels = { hourly: 'heure', weekly: 'semaine', monthly: 'mois', fixed: 'forfait' }; %>
+  <div class="list-row">
+    <div>
+      <h3 style="font-size:16px;margin-bottom:6px">Mission proposée</h3>
+      <p style="margin:0 0 8px;color:var(--text-secondary)"><%= mission.missionDescription %></p>
+      <div class="meta-line">
+        <span class="tabular-nums">Début : <%= formatDate(mission.startsOn) %></span>
+        <span class="meta-sep">·</span>
+        <span class="tabular-nums">Fin : <%= mission.endsOn ? formatDate(mission.endsOn) : 'Non précisée' %></span>
+        <span class="meta-sep">·</span>
+        <span class="tabular-nums"><%= mission.weeklyHours ? mission.weeklyHours + ' h/semaine' : 'Volume à convenir' %></span>
+        <span class="meta-sep">·</span>
+        <span class="tabular-nums"><strong><%= formatFcfa(mission.payAmountFcfa) %> FCFA</strong> (<%= freqLabels[mission.paymentFrequency] || mission.paymentFrequency %>)</span>
+      </div>
+      <% if (mission.scheduleDetails || mission.workplaceAddress) { %>
+        <div class="meta-line" style="margin-top:4px">
+          <% if (mission.scheduleDetails) { %><span>Horaires : <%= mission.scheduleDetails %></span><% } %>
+          <% if (mission.scheduleDetails && mission.workplaceAddress) { %><span class="meta-sep">·</span><% } %>
+          <% if (mission.workplaceAddress) { %><span>Lieu : <%= mission.workplaceAddress %></span><% } %>
+        </div>
+      <% } %>
+      <% if (mission.teacherResponseNote) { %>
+        <p class="muted" style="margin:6px 0 0;font-size:14px">Commentaire : <%= mission.teacherResponseNote %></p>
+      <% } %>
+    </div>
+    <span class="status-label <%= mission.teacherConfirmation === 'accepted' ? 'status-success' : (mission.teacherConfirmation === 'declined' ? 'status-danger' : 'status-warn') %>">
+      <%= mission.status %> · <%= mission.teacherConfirmation %>
+    </span>
+  </div>
+
+  <% if (isTeacher && mission.status === 'planned' && mission.teacherConfirmation === 'pending') { %>
+    <form method="POST" action="/mes-missions/<%= mission.id %>/repondre" style="margin-top:12px">
+      <input type="hidden" name="_method" value="PATCH">
+      <div class="grid-2" style="gap:12px">
+        <div class="field" style="margin-bottom:0">
+          <label>Votre décision</label>
+          <select name="teacher_confirmation" required>
+            <option value="accepted">J’accepte les conditions</option>
+            <option value="declined">Je décline la proposition</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Commentaire (facultatif)</label>
+          <input name="teacher_response_note" maxlength="2000" placeholder="Précision éventuelle">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <button type="submit" class="btn btn-primary">Confirmer ma décision</button>
+      </div>
+    </form>
+  <% } %>
+</div>

@@ -1,0 +1,57 @@
+<%- include('../partials/shell-start', { pageTitle: 'Conversation' }) %>
+<style>
+  .chat-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .chat-msg {
+    max-width: 78%;
+    padding: 14px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+  .chat-msg.is-mine {
+    margin-left: auto;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+</style>
+
+<div style="margin-bottom:16px">
+  <a href="/messages" class="btn btn-ghost">← Toutes les conversations</a>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1><%= school ? school.name : 'Établissement' %></h1>
+    <p class="page-subtitle">Échange avec <strong><%= teacherUser ? teacherUser.name : 'Enseignant' %></strong></p>
+  </div>
+</div>
+
+<section class="chat-stream" aria-live="polite">
+  <% if (messages.length === 0) { %>
+    <div class="panel">Démarrez l’échange en envoyant le premier message.</div>
+  <% } %>
+  <% messages.forEach(function(item){ const message = item.message; %>
+    <article class="chat-msg <%= message.senderId === user.id ? 'is-mine' : '' %>">
+      <div class="meta-line" style="justify-content:space-between;margin-bottom:6px">
+        <strong style="color:var(--text-primary)"><%= item.sender ? item.sender.name : 'Utilisateur' %></strong>
+        <span class="tabular-nums" style="font-size:12px"><%= formatDateTime(message.createdAt) %></span>
+      </div>
+      <p style="margin:0;white-space:pre-line"><%= message.body %></p>
+    </article>
+  <% }); %>
+</section>
+
+<form class="panel" method="POST" action="/messages/<%= conversation.id %>">
+  <div class="field">
+    <label for="body">Votre message</label>
+    <textarea id="body" name="body" rows="4" maxlength="5000" required placeholder="Rédigez votre message..."></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Envoyer</button>
+</form>
+
+<%- include('../partials/shell-end') %>
